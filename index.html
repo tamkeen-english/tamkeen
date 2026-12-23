@@ -344,7 +344,8 @@ a.textContent="اعتماد وإرسال النتيجة للأستاذة عبي�
 a.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:14px";
 document.getElementById("wa").before(a);
 const old=finish;
-finish=function(){old();a.href="https://tally.so/r/PR0EOP?name="+encodeURIComponent(St.name)+"&score="+score;a.style.display=curKey?"block":"none";};
+finish=function(){old();const bad=log.filter(l=>l.k!==l.x.a).map(l=>l.x.q).join(" | ").slice(0,900);
+a.href="https://tally.so/r/PR0EOP?"+new URLSearchParams({name:St.name,grade:"3",unit:curKey||"",score:score,total:set.length,answers:bad||"لا توجد أخطاء"});a.style.display=curKey?"block":"none";};
 })();
 </script>
 </html>
