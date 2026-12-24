@@ -85,6 +85,14 @@ input[type=text]{border:3px solid #9c85dd;border-radius:24px;background:#27224a}
 .info span{color:#e8c777;white-space:nowrap}.info b{color:#fff;text-align:left}
 .btn.gld{background:linear-gradient(180deg,#f5dd9e,#d9b25f);color:#2a1d00;box-shadow:0 6px 0 #a8832f;font-size:18px}
 .sub{margin-top:10px;font-size:14px;font-weight:700}
+.ucard{display:block;cursor:default}.hd{display:flex;align-items:center;gap:6px}
+.acts{display:flex;gap:8px;margin-top:14px}
+.acts button{flex:1;border:0;border-radius:18px;background:#fff;color:#1c1840;font-weight:800;padding:10px 4px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.acts small{display:block;font-weight:600;font-size:11px;opacity:.7}
+.diploma{background:#fffaf0;color:#2a2150;border:6px double #d9b25f;text-align:center;line-height:1.9}
+.diploma h2{font-size:30px;color:#a8832f;margin:0}.diploma .cn{font-size:28px;font-weight:800;border-bottom:2px dashed #d9b25f;margin:4px 0 10px}
+.diploma .sig{font-size:13px;margin-bottom:0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.hero,.foot,#cprint,#cback{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body>
@@ -125,7 +133,7 @@ input[type=text]{border:3px solid #9c85dd;border-radius:24px;background:#27224a}
 <section id="map" class="hide" style="margin-top:14px">
   <h2 style="font-size:22px">🗺️ اختاري وحدة لتبدئي المغامرة</h2>
   <div class="row2"><button class="btn gold" id="vb">🏅 خزانة أوسمتي</button><button class="btn dark" id="np">🔄 لاعبة جديدة</button></div>
-  <div class="seg" id="seg"><button data-f="A" class="on">الكل</button><button data-f="G">قواعد</button><button data-f="V">مفردات</button></div>
+  <button class="btn gld hide" id="certbtn" style="margin-bottom:16px">🎓 شهادة التقدير</button>
   <div id="cards"></div>
 </section>
 
@@ -150,14 +158,28 @@ input[type=text]{border:3px solid #9c85dd;border-radius:24px;background:#27224a}
 <section id="res" class="hide" style="margin-top:14px">
   <div class="card">
     <div class="mut" id="who" style="text-align:center"></div>
-    <div class="score" id="sc"></div>
+    <div class="score" id="sc" dir="ltr"></div>
     <p id="msg" style="text-align:center;font-weight:700;margin:4px 0"></p>
     <p class="mut" id="tm" style="text-align:center;margin:0"></p>
     <a class="btn" id="wa" target="_blank" rel="noopener" href="#" style="display:block;text-align:center;text-decoration:none;margin-top:14px;background:#1fa855;box-shadow:0 6px 0 #14773a">📤 إرسال نتيجتي للمعلمة عبر واتساب</a>
+    <button class="btn gld hide" id="certbtn2" style="margin-top:14px">🎓 شهادتي — مبارك!</button>
     <button class="btn alt" id="back">العودة للوحدات</button>
     <button class="btn alt" id="wrong">إعادة الأسئلة الخاطئة فقط</button>
   </div>
   <div class="card"><h2>مراجعة الإجابات</h2><div id="rev"></div></div>
+</section>
+<section id="cert" class="hide" style="margin-top:14px">
+  <div class="card diploma">
+    <div style="font-size:54px">🏆</div>
+    <h2>شهادة تقدير</h2>
+    <p>تتشرف مبادرة تمكين بمنح الطالبة المتفوقة</p>
+    <div class="cn" id="cname"></div>
+    <p>هذه الشهادة لإتمامها جميع وحدات اللغة الإنجليزية للصف الأول المتوسط بنسبة <b>100%</b>.<br>نشكر لكِ جهدكِ واجتهادكِ ومثابرتكِ.</p>
+    <p>🤲 نسأل الله لكِ التوفيق والسداد في الاختبار المركزي، وأن يفتح عليكِ، وييسر لكِ كل سؤال، ويجعل النجاح والتميز حليفكِ دائماً.</p>
+    <p class="sig">معلمة المادة: <b>أ. عبير عبيدالله المحلبدي</b><br>مديرة المدرسة: <b>أ. حُسن المزروعي</b><br>متوسطة تحفيظ القرآن الأولى بخليص<br><span id="cdate"></span></p>
+  </div>
+  <button class="btn gld" id="cprint">🖨️ حفظ / طباعة الشهادة</button>
+  <button class="btn alt" id="cback">رجوع للوحدات</button>
 </section>
 </main>
 <footer class="foot">
@@ -168,70 +190,228 @@ input[type=text]{border:3px solid #9c85dd;border-radius:24px;background:#27224a}
 <script>
 const U={"1": "Good Morning!", "2": "What Day Is Today?", "3": "What’s That?", "4": "Around the World", "5": "Families, Families", "6": "Is There a View?", "7": "Where Do You Live?", "8": "What Are You Doing?"};
 const Q=[
-[1, "G", "I ___ Sara.", ["am", "is", "are", "be"], 0],
-[1, "G", "___ name is Noura. I am a student.", ["My", "I", "Me", "He"], 0],
-[1, "G", "How ___ you?", ["are", "is", "am", "do"], 0],
-[1, "G", "This is my friend. ___ name is Huda.", ["Her", "His", "She", "He"], 0],
-[1, "V", "You say this in the morning.", ["Good morning", "Good night", "Goodbye", "Good evening"], 0],
-[1, "V", "“See you later” means ___.", ["goodbye", "hello", "thank you", "sorry"], 0],
-[1, "V", "How are you? I’m ___, thanks.", ["fine", "name", "meet", "morning"], 0],
-[1, "V", "Nice to ___ you.", ["meet", "eat", "go", "read"], 0],
+[1, "G", "I ___ a student.", ["am", "is", "are", "be"], 0],
+[1, "G", "Mr. Albadri ___ the principal.", ["is", "am", "are", "be"], 0],
+[1, "G", "Matt and Ben ___ classmates.", ["are", "is", "am", "be"], 0],
+[1, "G", "___ Rana Atwan a teacher?", ["Is", "Are", "Am", "Do"], 0],
+[1, "G", "I’m a student. ___ name is Aisha.", ["My", "His", "Her", "Your"], 0],
+[1, "G", "He’s a teacher. ___ name is Mr. Farhat.", ["His", "Her", "My", "He"], 0],
+[1, "G", "A: What’s ___ name? B: Her name is Debbie.", ["her", "his", "my", "she"], 0],
+[1, "G", "The short form of “They are” is ___.", ["They’re", "Their", "There", "They’s"], 0],
+[1, "V", "At 7:00 am we say ___.", ["Good morning", "Good evening", "Good night", "Goodbye"], 0],
+[1, "V", "At 1:00 pm we say ___.", ["Good afternoon", "Good morning", "Good night", "See you later"], 0],
+[1, "V", "Before going to sleep we say ___.", ["Good night", "Good morning", "Good afternoon", "Hello"], 0],
+[1, "V", "A: How are you? B: ___", ["I’m fine, thanks.", "Nice to meet you.", "Good night.", "Take care."], 0],
+[1, "V", "A: How’s it going? B: ___", ["Not bad.", "You’re Sue.", "See you later.", "My name is Tom."], 0],
+[1, "V", "A: Nice to meet you. B: ___", ["Nice to meet you, too.", "Not bad.", "Goodbye.", "I’m a student."], 0],
+[1, "V", "Which one do we say when leaving?", ["Take care.", "How are you?", "Hello!", "Good afternoon."], 0],
+[1, "V", "You write with a ___.", ["pen", "eraser", "scissors", "book"], 0],
+[1, "V", "We cut paper with ___.", ["scissors", "crayons", "paints", "notebooks"], 0],
+[1, "V", "We ___ books.", ["read", "cut", "paint", "erase"], 0],
+[1, "V", "We use an eraser to ___.", ["erase", "color", "cut", "read"], 0],
+[1, "V", "We color with ___.", ["crayons", "scissors", "erasers", "books"], 0],
 [2, "G", "What day ___ today?", ["is", "are", "am", "do"], 0],
 [2, "G", "I have English ___ Sunday.", ["on", "in", "at", "of"], 0],
-[2, "G", "My birthday is ___ May.", ["in", "on", "at", "to"], 0],
-[2, "G", "How ___ are you? I’m thirteen.", ["old", "many", "much", "day"], 0],
-[2, "V", "The day after Monday is ___.", ["Tuesday", "Sunday", "Thursday", "Saturday"], 0],
-[2, "V", "Choose the month.", ["April", "Friday", "Monday", "Today"], 0],
-[2, "V", "The number after nineteen is ___.", ["twenty", "twelve", "ninety", "eighteen"], 0],
-[2, "V", "January is the ___ month of the year.", ["first", "one", "third", "last"], 0],
-[3, "G", "What’s this? It’s ___ eraser.", ["an", "a", "the two", "some"], 0],
-[3, "G", "___ are my books here.", ["These", "This", "That", "It"], 0],
-[3, "G", "I have two ___.", ["pens", "pen", "a pen", "penes"], 0],
-[3, "G", "What are ___ over there?", ["those", "this", "that", "it"], 0],
-[3, "V", "You write on paper with a ___.", ["pencil", "bag", "chair", "door"], 0],
-[3, "V", "You carry your books in a ___.", ["backpack", "ruler", "desk", "window"], 0],
-[3, "V", "Choose the odd word.", ["apple", "pen", "ruler", "notebook"], 0],
-[3, "V", "You use it to call your family.", ["cell phone", "key", "clock", "map"], 0],
+[2, "G", "Our vacation is ___ the winter.", ["in", "on", "at", "to"], 0],
+[2, "G", "The final test is ___ September 21st.", ["on", "in", "at", "of"], 0],
+[2, "G", "How ___ are you? — I’m thirteen.", ["old", "many", "much", "long"], 0],
+[2, "G", "___ old is the building? — It is 150 years old.", ["How", "What", "When", "Who"], 0],
+[2, "G", "___ is your first name? — Robert.", ["What", "How", "Where", "When"], 0],
+[2, "G", "___ do you spell that? — W-A-T-K-I-N-S.", ["How", "What", "Who", "When"], 0],
+[2, "G", "___ are you from? — Chicago.", ["Where", "What", "When", "How old"], 0],
+[2, "G", "___ is your birth date? — June 17th.", ["When", "Where", "How old", "Who"], 0],
+[2, "G", "They’re nice girls. What are ___ names?", ["their", "his", "her", "your"], 0],
+[2, "G", "When is your final test? — It’s ___ March.", ["in", "on", "at", "for"], 0],
+[2, "V", "The day after Sunday is ___.", ["Monday", "Tuesday", "Saturday", "Friday"], 0],
+[2, "V", "The day before Friday is ___.", ["Thursday", "Wednesday", "Saturday", "Sunday"], 0],
+[2, "V", "January is the ___ month of the year.", ["first", "one", "second", "last"], 0],
+[2, "V", "July is the ___ month of the year.", ["seventh", "seven", "sixth", "eighth"], 0],
+[2, "V", "September is the ___ month of the year.", ["ninth", "nine", "tenth", "eighth"], 0],
+[2, "V", "The month after April is ___.", ["May", "June", "March", "July"], 0],
+[2, "V", "The number 12 is ___.", ["twelve", "twenty", "two", "twelfth"], 0],
+[2, "V", "The number 30 is ___.", ["thirty", "thirteen", "three", "thirtieth"], 0],
+[2, "V", "The number after nineteen is ___.", ["twenty", "ninety", "twelve", "eighteen"], 0],
+[2, "V", "“Please sit down.” is a ___ instruction.", ["classroom", "shopping", "travel", "cooking"], 0],
+[2, "V", "The teacher says: “Open your ___.”", ["books", "chairs", "windows of the car", "days"], 0],
+[2, "V", "“Listen and ___.”", ["repeat", "sleep", "eat", "drive"], 0],
+[2, "V", "“Take out your ___.”", ["pencils", "months", "numbers", "names"], 0],
+[2, "V", "“___ with a partner.”", ["Work", "Close", "Look", "Put"], 0],
+[2, "V", "“Close your books.” The opposite of close is ___.", ["open", "listen", "sit", "write"], 0],
+[2, "V", "Saudi National Day is on ___.", ["September 23rd", "February 22nd", "March 11th", "May 4th"], 0],
+[2, "V", "We say “Guess what?” before ___.", ["telling surprising news", "going to sleep", "paying money", "closing a book"], 0],
+[2, "V", "“You’re welcome.” is a reply to ___.", ["Thank you.", "Good night.", "How old are you?", "What day is it?"], 0],
+[3, "G", "What’s this? It’s ___ radio.", ["a", "an", "some", "these"], 0],
+[3, "G", "That is ___ airplane.", ["an", "a", "two", "those"], 0],
+[3, "G", "What are ___ over there? — They’re calculators.", ["those", "this", "that", "it"], 0],
+[3, "G", "___ chairs here are red.", ["These", "This", "That", "It"], 0],
+[3, "G", "___ is a bicycle over there.", ["That", "Those", "These", "They"], 0],
+[3, "G", "What are these? — ___ key chains.", ["They’re", "It’s", "This is", "That’s"], 0],
+[3, "G", "___ down, please.", ["Sit", "Sits", "Sitting", "To sit"], 0],
+[3, "G", "Please ___ take photographs.", ["don’t", "not", "doesn’t", "aren’t"], 0],
+[3, "G", "___ those posters. They’re nice.", ["Buy", "Buys", "Buying", "To buy"], 0],
+[3, "G", "___ out. It is very hot today!", ["Don’t go", "Not go", "No go", "Don’t going"], 0],
+[3, "G", "He is at ___ work.", ["no article", "a", "an", "the two"], 0],
+[3, "G", "The exhibits at ___ National Museum are interesting.", ["the", "a", "an", "no article"], 0],
+[3, "V", "The reading “MUSEUM TOUR”: which one do you listen to?", ["radio", "bicycle", "lamp", "car"], 0],
+[3, "V", "You type letters on an old ___.", ["typewriter", "telephone", "camera", "washing machine"], 0],
+[3, "V", "You wear ___ to listen.", ["headphones", "watches", "tote bags", "sculptures"], 0],
+[3, "V", "You take photographs with a ___.", ["camera", "calculator", "lamp", "key chain"], 0],
+[3, "V", "You wash clothes in a washing ___.", ["machine", "bag", "room of art", "chain"], 0],
+[3, "V", "We use a ___ to do math.", ["calculator", "sculpture", "toy", "poster"], 0],
+[3, "V", "A ___ gives light.", ["lamp", "tote bag", "radio", "bicycle"], 0],
+[3, "V", "___ tell us the time.", ["Watches", "Toys", "Posters", "Paintings"], 0],
+[3, "V", "You carry things in a ___.", ["tote bag", "lamp", "sculpture", "telephone"], 0],
+[3, "V", "You put keys on a key ___.", ["chain", "board", "machine", "lamp"], 0],
+[3, "V", "Art made from stone or metal is a ___.", ["sculpture", "photograph", "poster", "painting"], 0],
+[3, "V", "Van Gogh made famous ___.", ["paintings", "calculators", "headphones", "cars"], 0],
+[3, "V", "The “rocks” in the museum are really ___.", ["fossils", "diamonds", "eggs", "toys"], 0],
+[3, "V", "The bones of a body form a ___.", ["skeleton", "meteor", "sculpture", "museum"], 0],
+[3, "V", "A “Don’t touch” sign means ___.", ["keep your hands off", "pay here", "don’t take photos", "don’t use phones"], 0],
+[3, "V", "“Follow me.” means ___.", ["come with me", "go away", "look at page two", "sit down"], 0],
+[3, "V", "“I don’t know.” is said when you ___.", ["have no answer", "agree", "say goodbye", "are thankful"], 0],
 [4, "G", "Where ___ you from?", ["are", "is", "am", "do"], 0],
-[4, "G", "He is from Japan. He is ___.", ["Japanese", "Japan", "Japanian", "a Japan"], 0],
-[4, "G", "___ is he? He is my teacher.", ["Who", "Where", "When", "How old"], 0],
-[4, "G", "They ___ not from Egypt.", ["are", "is", "am", "does"], 0],
-[4, "V", "The capital of Saudi Arabia is ___.", ["Riyadh", "Cairo", "London", "Tokyo"], 0],
-[4, "V", "A person from Egypt is ___.", ["Egyptian", "Egypt", "Egyptish", "Englishman"], 0],
-[4, "V", "Choose the country.", ["Brazil", "Arabic", "French", "Saudi"], 0],
-[4, "V", "People in England speak ___.", ["English", "England", "Londonese", "French"], 0],
-[5, "G", "This is Ahmed’s car. It is ___ car.", ["his", "her", "their", "its"], 0],
-[5, "G", "___ brother is tall. She is short.", ["Her", "She", "His", "Hers"], 0],
-[5, "G", "My ___ name is Ali.", ["father’s", "father", "fathers", "fathers’s"], 0],
-[5, "G", "___ your parents teachers?", ["Are", "Is", "Am", "Do"], 0],
-[5, "V", "Your father’s father is your ___.", ["grandfather", "uncle", "brother", "cousin"], 0],
-[5, "V", "Your mother’s sister is your ___.", ["aunt", "uncle", "niece", "grandmother"], 0],
-[5, "V", "The opposite of “tall” is ___.", ["short", "long", "big", "old"], 0],
-[5, "V", "Your uncle’s son is your ___.", ["cousin", "nephew", "brother", "father"], 0],
-[6, "G", "___ a sofa in the living room.", ["There is", "There are", "They are", "Is there"], 0],
-[6, "G", "___ two windows in my room.", ["There are", "There is", "It is", "Are there"], 0],
-[6, "G", "The cat is ___ the table and the floor is below it.", ["on", "in", "between", "across"], 0],
-[6, "G", "___ there a garden? Yes, there is.", ["Is", "Are", "Do", "Does"], 0],
-[6, "V", "You cook food in the ___.", ["kitchen", "bedroom", "bathroom", "garage"], 0],
-[6, "V", "You sleep in the ___.", ["bedroom", "kitchen", "dining room", "yard"], 0],
-[6, "V", "Choose the odd word.", ["car", "sofa", "chair", "table"], 0],
-[6, "V", "The chair is ___ to the desk.", ["next", "between", "across", "front"], 0],
+[4, "G", "___ they Russian? — No, they aren’t.", ["Are", "Is", "Am", "Do"], 0],
+[4, "G", "___ your friend Japanese?", ["Is", "Are", "Do", "Am"], 0],
+[4, "G", "He ___ from Japan. He’s from China.", ["isn’t", "aren’t", "am not", "don’t"], 0],
+[4, "G", "Are you from Jordan? — Yes, I ___.", ["am", "are", "is", "do"], 0],
+[4, "G", "Where ___ he from?", ["is", "are", "am", "does"], 0],
+[4, "G", "Sally is ___ England.", ["from", "on", "at", "of"], 0],
+[4, "G", "Rome is ___ Italy.", ["in", "on", "at", "from of"], 0],
+[4, "G", "Mr. Omar is here ___ business.", ["on", "in", "at", "to"], 0],
+[4, "G", "___ you open the window, please?", ["Can", "Are", "Is", "Am"], 0],
+[4, "G", "I ___ help you. (offer)", ["can", "am", "is", "be"], 0],
+[4, "G", "I ___ be your partner.", ["will", "am", "can to", "is"], 0],
+[4, "V", "The capital of Saudi Arabia is ___.", ["Riyadh", "Muscat", "Amman", "Cairo"], 0],
+[4, "V", "The capital of Egypt is ___.", ["Cairo", "Damascus", "Riyadh", "Paris"], 0],
+[4, "V", "The capital of Jordan is ___.", ["Amman", "Muscat", "Cairo", "Moscow"], 0],
+[4, "V", "The capital of Oman is ___.", ["Muscat", "Amman", "Caracas", "Ottawa"], 0],
+[4, "V", "The capital of Canada is ___.", ["Ottawa", "Washington, D.C.", "London", "Madrid"], 0],
+[4, "V", "The capital of China is ___.", ["Beijing", "Tokyo", "Manila", "Seoul"], 0],
+[4, "V", "The capital of Brazil is ___.", ["Brasilia", "Caracas", "Madrid", "Lima"], 0],
+[4, "V", "A person from Spain is ___.", ["Spanish", "Spainian", "Spainese", "Spain"], 0],
+[4, "V", "A person from China is ___.", ["Chinese", "Chinian", "Chinish", "China"], 0],
+[4, "V", "A person from France is ___.", ["French", "Francian", "Francese", "France"], 0],
+[4, "V", "The official language in Brazil is ___.", ["Portuguese", "Spanish", "English", "French"], 0],
+[4, "V", "The primary language in Mexico is ___.", ["Spanish", "Portuguese", "French", "Italian"], 0],
+[4, "V", "“Excuse me.” is used to ___.", ["get someone’s attention", "say goodbye", "thank someone", "accept an offer"], 0],
+[4, "V", "“How about you?” is used to ___.", ["ask someone the same question", "ask the price", "say no", "give an order"], 0],
+[4, "V", "My ___ is 25674 Pine Street.", ["address", "telephone number", "nationality", "language"], 0],
+[4, "V", "a.friend@mail.sa is an email ___.", ["address", "number", "country", "capital"], 0],
+[4, "V", "Saying “No, thanks.” means you ___ an offer.", ["refuse", "accept", "ask for", "repeat"], 0],
+[5, "G", "Do you have ___ brothers and sisters?", ["any", "a", "an", "much"], 0],
+[5, "G", "No, I don’t have ___ cousins.", ["any", "some of", "a", "lot"], 0],
+[5, "G", "I have ___ of cousins.", ["a lot", "any", "much", "many"], 0],
+[5, "G", "___ a brother? — Yes, I do.", ["Do you have", "Are you have", "Does you have", "Have you got to"], 0],
+[5, "G", "She ___ two daughters.", ["has", "have", "is have", "having"], 0],
+[5, "G", "That’s my ___ cat. (brother)", ["brother’s", "brothers", "brother is", "brothers’s"], 0],
+[5, "G", "That’s my ___ cat. (two cousins)", ["cousins’", "cousin", "cousins’s", "cousins is"], 0],
+[5, "G", "___ cousins do you have?", ["How many", "How much", "How old", "Who"], 0],
+[5, "G", "___ are these children? — They’re my cousins.", ["Who", "How many", "Where", "When"], 0],
+[5, "G", "The plural of “man” is ___.", ["men", "mans", "mens", "manes"], 0],
+[5, "G", "The plural of “child” is ___.", ["children", "childs", "childes", "childrens"], 0],
+[5, "G", "The plural of “woman” is ___.", ["women", "womans", "womens", "womanes"], 0],
+[5, "G", "The plural of “tooth” is ___.", ["teeth", "tooths", "toothes", "teeths"], 0],
+[5, "G", "The plural of “baby” is ___.", ["babies", "babys", "babyes", "baby"], 0],
+[5, "G", "The plural of “knife” is ___.", ["knives", "knifes", "knifies", "knife"], 0],
+[5, "G", "The plural of “watch” is ___.", ["watches", "watchs", "watchies", "watchves"], 0],
+[5, "V", "Your mother’s father is your ___.", ["grandfather", "uncle", "cousin", "nephew"], 0],
+[5, "V", "Your father’s brother is your ___.", ["uncle", "aunt", "grandfather", "son"], 0],
+[5, "V", "Your uncle’s wife is your ___.", ["aunt", "niece", "sister", "daughter"], 0],
+[5, "V", "Your aunt’s daughter is your ___.", ["cousin", "mother", "wife", "grandmother"], 0],
+[5, "V", "Sabah is Hameed’s ___.", ["wife", "husband", "son", "uncle"], 0],
+[5, "V", "A child with no brothers or sisters is an ___ child.", ["only", "one", "alone of", "first"], 0],
+[5, "V", "Grandparents love their ___.", ["grandchildren", "grandfathers", "parents", "uncles"], 0],
+[5, "V", "“I’ve got” means ___.", ["I have", "I am", "I want", "I went"], 0],
+[5, "V", "“Not really.” means ___.", ["No, not very much", "Yes, of course", "I really like it", "Always"], 0],
+[5, "V", "“Assets” are ___.", ["benefits or advantages", "problems", "topics", "homes"], 0],
+[5, "V", "“Vision” means a ___.", ["dream or aim", "family tree", "shop", "photo"], 0],
+[5, "V", "“Themes” means ___.", ["topics", "teams", "times", "homes"], 0],
+[5, "V", "“Protect” means ___.", ["defend", "give", "buy", "ask"], 0],
+[5, "V", "“Provides” means ___.", ["gives", "takes", "hides", "defends"], 0],
+[5, "V", "“Support” and “assist” mean ___.", ["help", "stop", "teach a lesson to", "visit"], 0],
+[5, "V", "The reading is about Family Values and ___.", ["Society", "Sports", "Food", "Museums"], 0],
+[6, "G", "___ a sofa in the living room.", ["There is", "There are", "They are", "Are there"], 0],
+[6, "G", "___ two bathrooms upstairs.", ["There are", "There is", "It is", "Is there"], 0],
+[6, "G", "___ there a garden in front of the house? — Yes, there is.", ["Is", "Are", "Do", "Does"], 0],
+[6, "G", "___ there curtains in the kitchen? — Yes, there are.", ["Are", "Is", "Do", "Has"], 0],
+[6, "G", "There ___ any flowers in the dining room.", ["aren’t", "isn’t", "don’t", "not"], 0],
+[6, "G", "There ___ a dishwasher in the kitchen.", ["isn’t", "aren’t", "don’t", "not"], 0],
+[6, "G", "The mouse is ___ the box. (inside)", ["in", "on", "under", "behind"], 0],
+[6, "G", "The cat is ___ the balcony and the mouse is under it.", ["on", "in", "between", "under"], 0],
+[6, "G", "The trees are at the back. They are ___ the house.", ["behind", "in front of", "on", "in"], 0],
+[6, "G", "There is a sofa, an armchair, ___ a table.", ["and", "but", "or", "because"], 0],
+[6, "G", "I can speak English, ___ I can’t speak French.", ["but", "and", "or", "so"], 0],
+[6, "G", "You can sit on the sofa ___ the armchair.", ["or", "but", "because", "than"], 0],
+[6, "V", "You cook food in the ___.", ["kitchen", "bedroom", "garage", "bathroom"], 0],
+[6, "V", "You sleep in the ___.", ["bedroom", "dining room", "yard", "laundry room"], 0],
+[6, "V", "You wash clothes in the ___ room.", ["laundry", "living", "dining", "bed"], 0],
+[6, "V", "You park the car in the ___.", ["garage", "garden", "closet", "balcony"], 0],
+[6, "V", "Which one is in the bathroom?", ["bathtub", "stove", "bed", "motorcycle"], 0],
+[6, "V", "Which one is in the kitchen?", ["refrigerator", "shower", "desk", "toilet"], 0],
+[6, "V", "You wash the dishes in the ___.", ["dishwasher", "washer for clothes", "dryer", "microwave"], 0],
+[6, "V", "You look at yourself in the ___.", ["mirror", "rug", "vase", "curtains"], 0],
+[6, "V", "You put flowers in a ___.", ["vase", "sink", "closet", "cabinet"], 0],
+[6, "V", "A ___ covers part of the floor.", ["rug", "lamp", "curtain", "mirror"], 0],
+[6, "V", "Rooms on the upper floor are ___.", ["upstairs", "downstairs", "outside", "behind"], 0],
+[6, "V", "Tom’s apartment has a balcony with a beautiful ___.", ["view", "vase", "yard", "stove"], 0],
+[6, "V", "“Comfortable” means ___.", ["pleasant to live in or sit on", "very old", "very noisy", "expensive"], 0],
+[6, "V", "Houseboats are homes on ___.", ["water", "mountains", "trees", "sand"], 0],
+[6, "V", "Many houseboats are on Amsterdam’s ___.", ["canals", "caves", "deserts", "roofs"], 0],
+[6, "V", "Cave houses in this unit are in southern ___.", ["Spain", "Canada", "Japan", "Egypt"], 0],
+[6, "V", "Cave houses have electricity and running ___.", ["water", "cars", "trees", "shoes"], 0],
 [7, "G", "Where ___ you live?", ["do", "are", "is", "does"], 0],
-[7, "G", "I ___ in Khulais.", ["live", "lives", "living", "am live"], 0],
-[7, "G", "She ___ in Jeddah.", ["lives", "live", "living", "are live"], 0],
-[7, "G", "They ___ live in a villa. They live in an apartment.", ["don’t", "doesn’t", "aren’t", "isn’t"], 0],
-[7, "V", "A home on one floor of a building is an ___.", ["apartment", "airport", "office", "island"], 0],
-[7, "V", "You buy medicine at the ___.", ["pharmacy", "school", "park", "library"], 0],
-[7, "V", "You borrow books from the ___.", ["library", "bank", "bakery", "hospital"], 0],
-[7, "V", "My ___ is 25 King Road.", ["address", "name day", "age", "family"], 0],
+[7, "G", "My apartment ___ on the second floor.", ["is", "are", "live", "do"], 0],
+[7, "G", "I live ___ Dade Street.", ["on", "in of", "at of", "between"], 0],
+[7, "G", "The park is ___ from the school. (facing it)", ["across", "between", "next", "near to from"], 0],
+[7, "G", "The bank is ___ the post office and the restaurant.", ["between", "next", "across", "far"], 0],
+[7, "G", "The pharmacy is next ___ the bookstore.", ["to", "of", "from", "at"], 0],
+[7, "G", "The airport is far ___ town.", ["from", "to", "of", "at"], 0],
+[7, "G", "___ left at the corner.", ["Turn", "Turns", "Turning", "To turn"], 0],
+[7, "G", "___ straight ahead.", ["Go", "Goes", "Going", "Went"], 0],
+[7, "G", "The bookstore is ___ than the library. (popular)", ["more popular", "popularer", "most popular", "popular"], 0],
+[7, "G", "Gino’s has ___ pizza in town. (good)", ["the best", "the goodest", "better", "the most good"], 0],
+[7, "G", "Summer is ___ time of the year. (hot)", ["the hottest", "hotter", "the most hot", "the hotest"], 0],
+[7, "G", "My room is ___ room in the house. (quiet)", ["the quietest", "quieter", "more quiet than", "most quietest"], 0],
+[7, "G", "The supermarket is ___ than the convenience store. (big)", ["bigger", "biger", "more big", "biggest"], 0],
+[7, "G", "That restaurant has ___ food in town. (bad)", ["the worst", "the baddest", "worse", "the most bad"], 0],
+[7, "V", "A place to take a walk is a ___.", ["park", "bank", "pharmacy", "garage"], 0],
+[7, "V", "A place with many stores is a ___.", ["mall", "museum", "park", "school"], 0],
+[7, "V", "A place to exercise is a ___.", ["health club", "bookstore", "restaurant", "bus stop"], 0],
+[7, "V", "A place to buy a book is a ___.", ["bookstore", "pharmacy", "bank", "subway station"], 0],
+[7, "V", "“You can’t miss it” means ___.", ["You are sure to see it", "You are late", "You can’t go there", "You don’t like it"], 0],
+[7, "V", "“Trust me” means ___.", ["Believe me", "Help me", "Follow me", "Call me"], 0],
+[7, "V", "A “historic” neighborhood is ___.", ["old and important", "new and empty", "small and dirty", "far and cold"], 0],
+[7, "V", "Frida Kahlo was a famous Mexican ___.", ["painter", "doctor", "pilot", "teacher"], 0],
+[7, "V", "People can ice-skate at an ice-skating ___.", ["rink", "garden", "gallery", "square"], 0],
+[7, "V", "In New York, the ___ is a train under the ground.", ["subway", "bridge", "playground", "plaza"], 0],
+[7, "V", "A place where children play is a ___.", ["playground", "museum", "theater", "pizzeria"], 0],
 [8, "G", "What are you ___?", ["doing", "do", "does", "did"], 0],
-[8, "G", "She ___ a book now.", ["is reading", "reads", "read", "are reading"], 0],
-[8, "G", "They ___ football right now.", ["are playing", "is playing", "plays", "play"], 0],
-[8, "G", "___ he sleeping? No, he isn’t.", ["Is", "Are", "Does", "Do"], 0],
-[8, "V", "You ___ TV.", ["watch", "listen", "read", "drink"], 0],
-[8, "V", "You ___ to the radio.", ["listen", "watch", "see", "look"], 0],
+[8, "G", "___ you studying now?", ["Are", "Is", "Do", "Am"], 0],
+[8, "G", "No, I’m ___. I’m playing video games.", ["not", "no", "don’t", "isn’t"], 0],
+[8, "G", "Ali ___ his brother now.", ["is calling", "calls yesterday", "are calling", "call"], 0],
+[8, "G", "They ___ TV right now.", ["are watching", "is watching", "watches", "watch now is"], 0],
+[8, "G", "___ he coming here? — Yes, he is.", ["Is", "Are", "Does", "Do"], 0],
+[8, "G", "What ___ she doing?", ["is", "are", "do", "does"], 0],
+[8, "G", "We ___ lunch at the moment.", ["are having", "is having", "has", "have having"], 0],
+[8, "G", "What would you ___ to do today?", ["like", "likes", "liking", "liked"], 0],
+[8, "G", "I’d like ___ out at the mall.", ["to hang", "hang", "hanging to", "hangs"], 0],
+[8, "G", "I’d like ___ burger, please.", ["a", "to", "an", "to a"], 0],
+[8, "G", "“I’d” is the short form of ___.", ["I would", "I had to", "I did", "I am"], 0],
+[8, "G", "When would you like to eat? — ___", ["I’d like to eat at 6.", "At the mall.", "A burger.", "Yes, I am."], 0],
+[8, "V", "Teenagers’ favorite place in the reading is the ___.", ["shopping mall", "school library", "museum", "beach"], 0],
+[8, "V", "In some countries, teens are called “the mall ___.”", ["generation", "family", "neighbors", "visitors"], 0],
+[8, "V", "“Teenagers are chatting.” Chatting means ___.", ["talking in a friendly way", "sleeping", "running", "studying alone"], 0],
+[8, "V", "You eat snacks at the mall’s food ___.", ["court", "garden", "garage", "closet"], 0],
+[8, "V", "“Just hanging out” means ___.", ["spending time relaxing with others", "washing clothes", "working hard", "paying money"], 0],
+[8, "V", "To “socialize” means to ___.", ["meet and talk with friends", "buy a house", "read alone", "cook dinner"], 0],
+[8, "V", "Malls have all the ___ that teens want.", ["facilities", "fossils", "canals", "caves"], 0],
+[8, "V", "The stores sell the latest ___.", ["fashions", "skeletons", "dates", "capitals"], 0],
+[8, "V", "Malls are ___, so they are good places to meet.", ["safe", "dangerous", "closed", "empty"], 0],
+[8, "V", "Teens are sending text ___.", ["messages", "meals", "numbers of rooms", "bridges"], 0],
 [8, "V", "Mom is ___ dinner in the kitchen.", ["cooking", "swimming", "driving", "sleeping"], 0],
-[8, "V", "Choose the odd word.", ["window", "running", "reading", "writing"], 0]
+[8, "V", "Choose the odd word.", ["window", "running", "reading", "writing"], 0],
+[8, "V", "“What’s up?” means ___.", ["What’s happening?", "What time is it?", "Where is it?", "Who is it?"], 0],
+[8, "V", "“Checking out” means ___.", ["looking for information", "going to sleep", "paying money", "saying goodbye"], 0]
 ];
 const META={
 1:{t:"Good Morning!",ar:"صباح الخير",bg:"linear-gradient(135deg,#00b9ad,#0a9a93)",big:"👋",an:"bounce",s:["⭐","📚","✨"]},
@@ -247,27 +427,38 @@ M:{t:"Central Exam Practice",ar:"تدريب شامل على نمط المركز�
 const $=id=>document.getElementById(id);
 const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=s=>String(s/60|0).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
-const KEY="sg1v1";
-let St={name:"",best:{}};
-try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&typeof o==="object")St={name:o.name||"",best:o.best||{}}}}catch(e){}
+const KEY="sg1v2",UNITS=[1, 2, 3, 4, 5, 6, 7, 8],GRADE="أول متوسط";
+let St={name:"",best:{},c:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)St={name:o.name||"",best:o.best||{},c:o.c||{}};else{const p=JSON.parse(localStorage.getItem("sg1v1"));if(p)St.name=p.name||""}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(St))}catch(e){}};
-const TOT=k=>k==="M"?20:Q.filter(q=>String(q[0])===String(k)).length;
-const stars=k=>Math.round((St.best[k]||0)/100*TOT(k));
-const sum=()=>[1,2,3,4,5,6,7,8].reduce((a,u)=>a+stars(u),0);
+const TOT=k=>k==="M"?Q.length:Q.filter(q=>String(q[0])===String(k)).length;
+const stars=k=>k==="M"?Math.round((St.best.M||0)/100*TOT(k)):((St.c[k]||{}).G||0)+((St.c[k]||{}).V||0);
+const pct=k=>k==="M"?(St.best.M||0):Math.floor(stars(k)/TOT(k)*100);
+const sum=()=>UNITS.reduce((a,u)=>a+stars(u),0);
 const medal=p=>p>=100?"🥇":p>=80?"🥈":p>=60?"🥉":"";
-let set=[],i=0,score=0,t0=0,tick=null,log=[],curKey=null,flt="A",armed=false;
+const medalCount=()=>[...UNITS,"M"].filter(k=>medal(pct(k))).length;
+const done=()=>UNITS.every(u=>stars(u)===TOT(u));
+let set=[],i=0,score=0,t0=0,tick=null,log=[],curKey=null,armed=false,mode="A",sent=null;
 
-function show(id){["cover","home","map","quiz","res","vault"].forEach(x=>$(x).classList.toggle("hide",x!==id));document.querySelector(".hero").classList.toggle("hide",id==="cover");document.querySelector(".foot").classList.toggle("hide",id==="cover");window.scrollTo(0,0)}
+function show(id){["cover","home","map","quiz","res","vault","cert"].forEach(x=>$(x).classList.toggle("hide",x!==id));document.querySelector(".hero").classList.toggle("hide",id==="cover");document.querySelector(".foot").classList.toggle("hide",id==="cover");window.scrollTo(0,0)}
 function greet(){$("hi").textContent="أهلاً يا متفوقة!";$("stars").textContent=sum()}
 function cards(){
-  $("cards").innerHTML=["1","2","3","4","5","6","7","8","M"].map(k=>{
-    const m=META[k],p=St.best[k]||0;
-    return `<button class="ucard" style="background:${m.bg}" data-k="${k}"><div class="txt"><small>${k==="M"?"تحدٍّ شامل":"الوحدة "+k}</small><b class="tt" dir="ltr">${m.t}</b><span class="ar">${m.ar}</span><div class="st"><span dir="ltr">${stars(k)} / ${TOT(k)}</span> ⭐ ${medal(p)}</div><div class="pb"><i style="width:${p}%"></i></div></div><div class="pic"><span class="big a-${m.an}">${m.big}</span><span class="s s1">${m.s[0]}</span><span class="s s2">${m.s[1]}</span><span class="s s3">${m.s[2]}</span></div></button>`}).join("");
+  $("cards").innerHTML=UNITS.map(String).concat("M").map(k=>{
+    const m=META[k],p=pct(k),M=k==="M";
+    const btns=M?`<button data-k="M" data-f="A">🎯 ابدئي الاختبار المحاكي (${TOT(k)} سؤالاً)</button>`
+      :[["A","📚 شامل"],["G","✏️ قواعد"],["V","🔤 مفردات"]].map(([f,n])=>`<button data-k="${k}" data-f="${f}">${n}<small>${Q.filter(q=>String(q[0])===k&&(f==="A"||q[1]===f)).length} سؤالاً</small></button>`).join("");
+    return `<div class="ucard" style="background:${m.bg}"><div class="hd"><div class="txt"><small>${M?"تدريب على كل الوحدات":"الوحدة "+k}</small><b class="tt" dir="ltr">${m.t}</b><span class="ar">${M?"اختبار محاكي للاختبار المركزي":m.ar}</span><div class="st"><span dir="ltr">${stars(k)} / ${TOT(k)}</span> ⭐ ${medal(p)}</div><div class="pb"><i style="width:${p}%"></i></div></div><div class="pic"><span class="big a-${m.an}">${m.big}</span><span class="s s1">${m.s[0]}</span><span class="s s2">${m.s[1]}</span><span class="s s3">${m.s[2]}</span></div></div><div class="acts">${btns}</div></div>`}).join("");
+  $("certbtn").classList.toggle("hide",!done());
+}
+function cert(){
+  $("cname").textContent=St.name;
+  $("cdate").textContent=new Date().toLocaleDateString("ar-SA-u-ca-gregory-nu-latn",{timeZone:"Asia/Riyadh"});
+  show("cert");
 }
 function toMap(){greet();cards();show("map")}
 function vault(){
-  const all=[1,2,3,4,5,6,7,8].every(u=>(St.best[u]||0)>=80);
-  $("vg").innerHTML=["1","2","3","4","5","6","7","8","M"].map(k=>{const md=medal(St.best[k]||0);return `<div class="tile ${md?"":"lock"}"><div class="mi">${md||"🔒"}</div><b>${k==="M"?"المركزي":"الوحدة "+k}</b><small dir="ltr">${META[k].t}</small></div>`}).join("")+`<div class="tile ${all?"":"lock"}" style="grid-column:1/-1"><div class="mi">${all?"🏆":"🔒"}</div><b>وسام المتفوقة الذهبي</b><small>٨٠٪ فأكثر في الوحدات الست</small></div>`;
+  const all=UNITS.every(u=>pct(u)>=80);
+  $("vg").innerHTML=UNITS.map(String).concat("M").map(k=>{const md=medal(pct(k));return `<div class="tile ${md?"":"lock"}"><div class="mi">${md||"🔒"}</div><b>${k==="M"?"المركزي":"الوحدة "+k}</b><small dir="ltr">${META[k].t}</small></div>`}).join("")+`<div class="tile ${all?"":"lock"}" style="grid-column:1/-1"><div class="mi">${all?"🏆":"🔒"}</div><b>وسام المتفوقة الذهبي</b><small>٨٠٪ فأكثر في الوحدات الثمان</small></div>`;
   show("vault");
 }
 
@@ -294,7 +485,7 @@ function pick(k){
   if(bs[0].disabled)return;
   bs.forEach(b=>b.disabled=true);
   bs[x.a].classList.add("ok");
-  if(k===x.a){score++;if(curKey&&curKey!=="M"){const cur=Math.round(score/set.length*TOT(curKey));$("stars").textContent=sum()-stars(curKey)+Math.max(stars(curKey),cur)}}else bs[k].classList.add("no");
+  if(k===x.a){score++}else bs[k].classList.add("no");
   log.push({x,k});
   $("next").classList.remove("hide");
 }
@@ -304,18 +495,24 @@ function finish(){
   clearInterval(tick);
   const n=set.length,p=Math.round(score/n*100),sec=(Date.now()-t0)/1000|0;
   let md="";
-  if(curKey){if(p>(St.best[curKey]||0)){St.best[curKey]=p;save()}md=medal(p)}
+  if(curKey){
+    if(curKey==="M")St.best.M=Math.max(St.best.M||0,p);
+    else{const c=St.c[curKey]||(St.c[curKey]={});["G","V"].forEach(t=>{if(mode==="A"||mode===t){const got=log.filter(l=>l.x.t===t&&l.k===l.x.a).length;c[t]=Math.max(c[t]||0,got)}})}
+    save();md=medal(pct(curKey));
+  }
   $("stars").textContent=sum();
   $("who").textContent="الطالبة المتفوقة: "+St.name;
   $("sc").textContent=score+" / "+n;
   $("msg").textContent=(p>=90?"ممتاز! 🌟 أحسنتِ":p>=75?"جيد جداً 👏 استمري":p>=60?"جيد 🙂 راجعي الأخطاء":"تحتاجين إلى مزيد من المراجعة 📚")+(md?" "+md:"");
-  $("tm").textContent=`النسبة ${p}% · الوقت ${fmt(sec)}`;
+  $("tm").textContent=`✅ الصحيحة ${score} · ❌ الخاطئة ${n-score} · النسبة ${p}% · الوقت ${fmt(sec)}`;
+  $("certbtn2").classList.toggle("hide",!done());
   const TP=""; // رقم المعلمة بصيغة دولية بدون + مثل 9665XXXXXXXX
   const bad=log.filter(l=>l.k!==l.x.a).map(l=>l.x.q).join(" ؛ ");
   const txt=`الطالبة: ${St.name}\nاختبار Super Goal 1 – الفصل الأول\nالنتيجة: ${score}/${n} (${p}%)\nالوقت: ${fmt(sec)}\nالأسئلة الخاطئة: ${bad||"لا يوجد"}`;
   $("wa").href="https://wa.me/"+TP+"?text="+encodeURIComponent(txt);
   $("wrong").classList.toggle("hide",score===n);
   $("rev").innerHTML=log.map((l,j)=>{const ok=l.k===l.x.a;return`<div class="rv"><b class="${ok?"ok":"no"}">${ok?"✓":"✗"}</b> ${j+1}. ${l.x.q.replace(/</g,"&lt;")}<span class="tag">U${l.x.u}</span><br>${ok?"":"Your answer: "+l.x.o[l.k]+" · "}Correct: <b>${l.x.o[l.x.a]}</b></div>`}).join("");
+  report(n,sec);
   show("res");
 }
 
@@ -325,19 +522,21 @@ $("go").onclick=()=>{
   St.name=v;save();toMap();
 };
 $("cards").onclick=e=>{
-  const b=e.target.closest(".ucard");if(!b)return;
-  const k=b.dataset.k;
-  const pool=sh(Q.filter(q=>(k==="M"||String(q[0])===k)&&(flt==="A"||q[1]===flt)));
-  begin(pool.slice(0,k==="M"?20:99),k);
+  const b=e.target.closest("button[data-k]");if(!b)return;
+  const k=b.dataset.k;mode=b.dataset.f;
+  begin(sh(Q.filter(q=>(k==="M"||String(q[0])===k)&&(mode==="A"||q[1]===mode))),k);
 };
-$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;flt=b.dataset.f;[...$("seg").children].forEach(x=>x.classList.toggle("on",x===b))};
 $("vb").onclick=vault;
+$("certbtn").onclick=cert;
+$("certbtn2").onclick=cert;
+$("cback").onclick=toMap;
+$("cprint").onclick=()=>window.print();
 $("vback").onclick=toMap;
 $("back").onclick=toMap;
 $("np").onclick=()=>{
   if(!armed){armed=true;$("np").textContent="اضغطي مرة أخرى للتأكيد";setTimeout(()=>{armed=false;$("np").textContent="🔄 لاعبة جديدة"},3000);return}
   armed=false;$("np").textContent="🔄 لاعبة جديدة";
-  St={name:"",best:{}};save();$("nm").value="";greet();show("home");
+  St={name:"",best:{},c:{}};save();$("nm").value="";greet();show("home");
 };
 $("wrong").onclick=()=>{
   const w=log.filter(l=>l.k!==l.x.a).map(l=>[l.x.u,l.x.t,l.x.q,l.x.o,l.x.a]);
@@ -345,17 +544,23 @@ $("wrong").onclick=()=>{
 };
 $("clogo").src=$("hlogo").src;
 $("start").onclick=()=>{if(St.name)toMap();else{greet();show("home")}};
+const tl=document.createElement("a");
+tl.className="btn gld";tl.target="_blank";tl.rel="noopener";tl.textContent="اعتماد وإرسال النتيجة للأستاذة عبير";
+tl.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:14px";
+$("wa").before(tl);
+function cut(list,max){let s="",i=0;for(;i<list.length&&(s+list[i]).length<max;i++)s+=list[i]+"\n";return (s+(i<list.length?"+ "+(list.length-i)+" غيرها":"")).trim()||"لا يوجد"}
+function report(n,sec){
+  tl.style.display=curKey?"block":"none";if(!curKey)return;
+  const d={name:St.name,grade:GRADE,unit:curKey==="M"?"اختبار محاكي للمركزي":curKey+" - "+U[curKey],section:{A:"شامل",G:"قواعد",V:"مفردات"}[mode],score:score,total:n,correct:score,wrong:n-score};
+  UNITS.forEach(u=>d["u"+u]=stars(u)+" / "+TOT(u));
+  d.stars_total=sum();d.medals=medalCount();d.certificate=done()?"نعم":"لا";d.duration=fmt(sec);
+  d.date=new Date().toLocaleString("ar-SA-u-ca-gregory-nu-latn",{timeZone:"Asia/Riyadh"});
+  d.wrong_answers=cut(log.filter(l=>l.k!==l.x.a).map(l=>`✗ ${l.x.q} | إجابتها: ${l.x.o[l.k]} | الصحيح: ${l.x.o[l.x.a]}`),1800);
+  d.correct_answers=cut(log.filter(l=>l.k===l.x.a).map(l=>`✓ ${l.x.q} = ${l.x.o[l.x.a]}`),1500);
+  tl.href="https://tally.so/r/PR0EOP?"+new URLSearchParams(d);
+}
 show("cover");
 </script>
-</body><script>
-(function(){
-const a=document.createElement("a");
-a.className="btn gld";a.target="_blank";a.rel="noopener";
-a.textContent="اعتماد وإرسال النتيجة للأستاذة عبير";
-a.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:14px";
-document.getElementById("wa").before(a);
-const old=finish;
-finish=function(){old();a.href="https://tally.so/r/PR0EOP?name="+encodeURIComponent(St.name+" - أول متوسط")+"&score="+score;a.style.display=curKey?"block":"none";};
-})();
-</script>
+
+</body>
 </html>
